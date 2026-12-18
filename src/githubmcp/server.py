@@ -58,18 +58,33 @@ def create_server(settings: Settings | None = None) -> MCPServer:
     register_resources(server, _get_client, _get_settings)
     register_prompts(server)
 
+    def _status_payload() -> dict[str, object]:
+        return {
+            "status": "ok",
+            "name": "GitHubMCP",
+            "version": __version__,
+            "transport": resolved_settings.mcp_transport,
+            "mode": "read-write" if resolved_settings.is_write_enabled else "read-only",
+        }
+
+    @server.custom_route("/", methods=["GET"])
+    async def root_info(_request: Request) -> Response:
+        """Informational root endpoint for browsers visiting the hosted service URL."""
+        return JSONResponse(
+            {
+                **_status_payload(),
+                "description": "GitHub Repository Management MCP Server",
+                "endpoints": {
+                    "mcp": resolved_settings.mcp_path,
+                    "health": "/health",
+                },
+            }
+        )
+
     @server.custom_route("/health", methods=["GET"])
     async def health_check(_request: Request) -> Response:
         """Liveness probe for local checks and Render free web service health monitoring."""
-        return JSONResponse(
-            {
-                "status": "ok",
-                "name": "GitHubMCP",
-                "version": __version__,
-                "transport": resolved_settings.mcp_transport,
-                "mode": "read-write" if resolved_settings.is_write_enabled else "read-only",
-            }
-        )
+        return JSONResponse(_status_payload())
 
     return server
 
