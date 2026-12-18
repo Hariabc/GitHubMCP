@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "githubmcp": {
+      "command": "C:\\Users\\vorug\\OneDrive\\Desktop\\GitHubMCP\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "githubmcp.server"],
+      "env": {
+        "GITHUBMCP_ALLOW_WRITE": "false"
+      }
+    }
+  }
+}

@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: githubmcp
+    runtime: python
+    plan: free
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt && pip install . --no-deps --no-build-isolation
+    startCommand: githubmcp --transport streamable-http --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.11"
+      - key: MCP_TRANSPORT
+        value: streamable-http
+      - key: HOST
+        value: 0.0.0.0
+      - key: GITHUBMCP_ALLOW_WRITE
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: GITHUB_TOKEN
+        sync: false
