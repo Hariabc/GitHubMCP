@@ -275,11 +275,65 @@ npx @modelcontextprotocol/inspector
 
 ## 14. Hosted MCP Client Connection Instructions
 
-- **Hosted MCP Endpoint Format:** `https://<your-service>.onrender.com/mcp`
+- **Live Deployment:** `https://githubmcp-m4h1.onrender.com`
+- **Hosted MCP Endpoint:** `https://githubmcp-m4h1.onrender.com/mcp`
+- **Health Check Endpoint:** `https://githubmcp-m4h1.onrender.com/health`
 - **Transport:** `Streamable HTTP` (`stateless_http=True`, `json_response=True`)
-- **Health Check Endpoint:** `https://<your-service>.onrender.com/health`
 
-Connect with MCP Inspector (select **Streamable HTTP** and enter `https://<your-service>.onrender.com/mcp`) or via the official Python MCP client (`streamablehttp_client`).
+### Use Hosted Server in Any VS Code Project (`.vscode/mcp.json`)
+```json
+{
+  "servers": {
+    "githubmcp": {
+      "type": "http",
+      "url": "https://githubmcp-m4h1.onrender.com/mcp"
+    }
+  }
+}
+```
+
+### Use Hosted Server in Google Antigravity (`mcp_config.json`)
+```json
+{
+  "mcpServers": {
+    "githubmcp-hosted": {
+      "serverUrl": "https://githubmcp-m4h1.onrender.com/mcp"
+    }
+  }
+}
+```
+
+### Use Hosted Server in Cursor (`.cursor/mcp.json`)
+```json
+{
+  "mcpServers": {
+    "githubmcp": {
+      "url": "https://githubmcp-m4h1.onrender.com/mcp"
+    }
+  }
+}
+```
+
+### Use Programmatically in Python
+```python
+import asyncio
+from mcp import Client
+
+
+async def main() -> None:
+    async with Client("https://githubmcp-m4h1.onrender.com/mcp") as client:
+        tools = await client.list_tools()
+        print([t.name for t in tools.tools])
+        res = await client.call_tool(
+            "get_repository_info", {"owner": "octocat", "repo": "Hello-World"}
+        )
+        print(res.content[0].text)
+
+
+asyncio.run(main())
+```
+
+You can also connect **MCP Inspector** by selecting **Streamable HTTP** and entering `https://githubmcp-m4h1.onrender.com/mcp`.
 
 ---
 
@@ -310,4 +364,3 @@ Connect with MCP Inspector (select **Streamable HTTP** and enter `https://<your-
 - **1 MB Inline File Limit:** GitHub's Contents API limits `get_file_contents` to 1 MB UTF-8 files.
 - **Unauthenticated Rate Limits:** Without `GITHUB_TOKEN`, GitHub limits public API calls to 60 requests/hour per IP (shared on hosted platforms).
 - **Future Improvements:** Add optional OAuth/bearer auth middleware for hosted multi-user access, commit diff patching, and PR review comment support.
-"# GitHubMCP" 
